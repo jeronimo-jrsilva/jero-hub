@@ -1,0 +1,158 @@
+{
+  "version": 4,
+  "categories": [
+    {
+      "id": "rotina",
+      "title": "Rotina & Ferramentas",
+      "icon": "⚡",
+      "accent": "#34d399",
+      "links": [
+        {
+          "id": "gcalendar",
+          "title": "Google Calendar",
+          "subtitle": "Aulas, provas, despesas e receitas recorrentes",
+          "url": "https://calendar.google.com/calendar/u/0/r/week",
+          "badge": "Agenda",
+          "tags": "calendario agenda provas contas"
+        },
+        {
+          "id": "gmail",
+          "title": "Gmail",
+          "subtitle": "Faculdade, Catalise e processos seletivos",
+          "url": "https://mail.google.com/",
+          "badge": "E-mail",
+          "tags": "email gmail mensagens"
+        },
+        {
+          "id": "tab-treino",
+          "title": "Micro-Treino • Halteres",
+          "subtitle": "Marcar séries em 1 clique + mapa de 28 dias",
+          "url": "#treino",
+          "badge": "Interno",
+          "tags": "treino halteres series tracker"
+        },
+        {
+          "id": "syncthing-local",
+          "title": "Syncthing Web UI",
+          "subtitle": "Sincronia tablet/PC (127.0.0.1:8384)",
+          "url": "http://127.0.0.1:8384/",
+          "badge": ":8384",
+          "service": "syncthing",
+          "tags": "syncthing sync audio local"
+        }
+      ]
+    },
+    {
+      "id": "senac",
+      "title": "Senac · Faculdade & Docência",
+      "icon": "🎓",
+      "accent": "#38bdf8",
+      "links": [
+        {
+          "id": "plataforma-a",
+          "title": "Plataforma A · ADS",
+          "subtitle": "AVA, notas, provas e biblioteca digital",
+          "url": "https://faculdadesenacce.grupoa.education/plataforma/auth/signin",
+          "badge": "AVA",
+          "tags": "ava senac plataforma a notas faculdade"
+        },
+        {
+          "id": "classroom",
+          "title": "Google Classroom",
+          "subtitle": "Turmas e atividades de ADS",
+          "url": "https://classroom.google.com/",
+          "badge": "Turmas",
+          "tags": "google classroom tarefas provas"
+        },
+        {
+          "id": "sig-senac",
+          "title": "SIG · Senac Ceará",
+          "subtitle": "Frequência, diário de classe e gestão docente",
+          "url": "https://cloud.plataforma.senac.br/#/login",
+          "badge": "Docência",
+          "tags": "sig senac frequencia diario docencia"
+        },
+        {
+          "id": "portal-ensino",
+          "title": "Portal de Ensino (Turma 407)",
+          "subtitle": "Cadernos oficiais de Excel e downloads dos alunos",
+          "url": "https://jeronimo-jrsilva.github.io/portal-ensino/",
+          "badge": "Excel 407",
+          "tags": "excel alunos cadernos downloads docencia"
+        },
+        {
+          "id": "portal-monica",
+          "title": "Portal Mônica Araújo",
+          "subtitle": "Aulas particulares de inglês",
+          "url": "https://jeronimo-jrsilva.github.io/monica-araujo-english/",
+          "badge": "Inglês",
+          "tags": "monica ingles particular"
+        },
+        {
+          "id": "gdrive",
+          "title": "Google Drive",
+          "subtitle": "Planilhas, backups e materiais compartilhados",
+          "url": "https://drive.google.com/",
+          "badge": "Drive",
+          "tags": "drive nuvem planilhas arquivos"
+        }
+      ]
+    },
+    {
+      "id": "projetos",
+      "title": "Projetos & Produções",
+      "icon": "🚀",
+      "accent": "#ff5c1a",
+      "links": [
+        {
+          "id": "proj-licitacao-ai",
+          "title": "LicitAção AI",
+          "subtitle": "Abrir ficha do projeto: site no ar, Render, TiDB, GitHub e notas",
+          "url": "#projeto/licitacao-ai",
+          "badge": "No Ar",
+          "tags": "licitacao ai render tidb pncp editais producao"
+        },
+        {
+          "id": "proj-sira",
+          "title": "SIRA · ADS-Recaps",
+          "subtitle": "Abrir ficha do projeto: Online, Dev :8000, Render, TiDB, GitHub e notas",
+          "url": "#projeto/sira",
+          "badge": "Online + Dev",
+          "tags": "sira recaps ads django online dev repaginacao"
+        },
+        {
+          "id": "proj-atogov",
+          "title": "AtoGov · TR & Editais",
+          "subtitle": "Abrir ficha do projeto: MVP :8095, API REST e notas (Track 037)",
+          "url": "#projeto/atogov",
+          "badge": "MVP",
+          "tags": "atogov tr edital govtech track 037 8095"
+        },
+        {
+          "id": "proj-televault",
+          "title": "TeleVault Cockpit",
+          "subtitle": "Abrir ficha do projeto: descrição, GitHub e notas",
+          "url": "#projeto/televault",
+          "badge": "Ativo",
+          "tags": "televault telegram whisper linux sefaz"
+        },
+        {
+          "id": "proj-estagios",
+          "title": "Track 034 · Estágios",
+          "subtitle": "Abrir radar enxuto, 5 portais monitorados e notas",
+          "url": "#projeto/estagios",
+          "badge": "Radar",
+          "tags": "estagios vagas cide ciee iel track 034"
+        },
+        {
+          "id": "github-profile",
+          "title": "GitHub · jeronimo-jrsilva",
+          "subtitle": "Perfil público e todos os repositórios",
+          "url": "https://github.com/jeronimo-jrsilva",
+          "badge": "GitHub",
+          "tags": "github git repositorios portfolio"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "projects": [
+    {
+      "id": "licitacao-ai",
+      "title": "LicitAção AI",
+      "status": "No Ar · Legado",
+      "statusTone": "online",
+      "stack": "FastAPI · PyMuPDF · Gemini AI · API PNCP · Render",
+      "summary": "Plataforma B2B de inteligência em licitações públicas (Lei nº 14.133/2021): Radar PNCP, leitura profunda de editais em PDF com OCR, chat com IA e resumo executivo para WhatsApp. Mantida no ar como produto legado enquanto o AtoGov evolui para órgãos públicos.",
+      "links": [
+        { "label": "🌐 Abrir Site no Ar", "url": "https://licitacao-ai-7117.onrender.com", "tag": "Render" },
+        { "label": "☁️ Painel Render", "url": "https://dashboard.render.com/", "tag": "Deploy" },
+        { "label": "🗄️ TiDB Cloud", "url": "https://tidbcloud.com/", "tag": "Banco" },
+        { "label": "💻 Repositório GitHub", "url": "https://github.com/jeronimo-jrsilva/licitacao-ai", "tag": "Código" }
+      ]
+    },
+    {
+      "id": "sira",
+      "title": "SIRA · ADS-Recaps",
+      "status": "Online + Dev v2",
+      "statusTone": "accent",
+      "stack": "Django · SQLite / TiDB · IBM Plex · GitHub Pages / Render",
+      "summary": "Portal de resumos acadêmicos multi-semestre de ADS (Senac CE) com busca global Ctrl+K e glossário unificado. Em transição do site estático (GitHub Pages) para a nova interface editorial v2 em Django + TiDB.",
+      "links": [
+        { "label": "🌐 Versão Online Atual", "url": "https://jeronimo-jrsilva.github.io/ads-senac-recaps/", "tag": "GitHub Pages" },
+        { "label": "🛠️ SIRA v2 (Dev Local)", "url": "http://127.0.0.1:8000/", "tag": ":8000", "service": "sira_dev" },
+        { "label": "☁️ Painel Render", "url": "https://dashboard.render.com/", "tag": "Deploy" },
+        { "label": "🗄️ TiDB Cloud (SQLite local · pendente)", "url": "https://tidbcloud.com/", "tag": "Pendente" },
+        { "label": "💻 Repositório GitHub", "url": "https://github.com/jeronimo-jrsilva/ads-senac-recaps", "tag": "Código" }
+      ]
+    },
+    {
+      "id": "atogov",
+      "title": "AtoGov · TR & Editais",
+      "status": "MVP · Track 037",
+      "statusTone": "accent",
+      "stack": "Django · DRF · python-docx · Gemini AI · HTMX",
+      "summary": "Pivô GovTech (Lei nº 14.133/2021): Copiloto 80/20 para órgãos públicos e assessorias confeccionarem Termos de Referência estruturados (10 cláusulas do Art. 6º, XXIII), com Escudo Anti-Impugnação (12 regras) e exportação institucional em Word (.docx). Aguardando feedback do Sérgio e contato da área.",
+      "links": [
+        { "label": "🛠️ Abrir MVP Local", "url": "http://127.0.0.1:8095/", "tag": ":8095", "service": "atogov_dev" },
+        { "label": "📡 API REST v1 (DRF)", "url": "http://127.0.0.1:8095/api/v1/", "tag": "API", "service": "atogov_dev" },
+        { "label": "☁️ Painel Render", "url": "https://dashboard.render.com/", "tag": "Futuro Deploy" },
+        { "label": "🗄️ TiDB Cloud", "url": "https://tidbcloud.com/", "tag": "Banco" }
+      ]
+    },
+    {
+      "id": "televault",
+      "title": "TeleVault Cockpit",
+      "status": "Ativo · Local",
+      "statusTone": "online",
+      "stack": "Python · Telegram Bot · Whisper · SEFAZ-CE · systemd",
+      "summary": "Cockpit remoto via Telegram rodando no CachyOS para captura rápida de áudios/notas, leitura de cupons fiscais (QR Code SEFAZ-CE) e sincronia com o HQ 2027.",
+      "links": [
+        { "label": "💻 Repositório GitHub", "url": "https://github.com/jeronimo-jrsilva/televault-cockpit", "tag": "Código" }
+      ]
+    },
+    {
+      "id": "estagios",
+      "title": "Track 034 · Caça Estágios",
+      "status": "Radar Ativo",
+      "statusTone": "online",
+      "stack": "Python · IMAP · msmtp · Gupy · Indeed · Portais",
+      "summary": "Pipeline automatizada de mapeamento de vagas Dev/Dados (Fortaleza + Remoto) e disparo de candidaturas com trava de 14 dias. Varreduras e disparos operados diretamente pelo AGY.",
+      "widget": "estagios",
+      "links": [
+        { "label": "CIDE Estágios", "url": "https://www.cideestagio.com.br/", "tag": "Fortaleza" },
+        { "label": "CIEE", "url": "https://portal.ciee.org.br/", "tag": "Nacional" },
+        { "label": "IEL Ceará", "url": "https://iel-ce.org.br/", "tag": "Ceará" },
+        { "label": "WallJobs", "url": "https://www.walljobs.com.br/", "tag": "Tech" },
+        { "label": "Super Estágios", "url": "https://www.superestagios.com.br/", "tag": "Nacional" }
+      ]
+    }
+  ]
+}

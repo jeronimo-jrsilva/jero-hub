@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1116" id="metaThemeColor" />
+  <meta name="description" content="Jero Hub — Cockpit Pessoal PWA (@jero.labs) minimalista: Hub, Estágios, Micro-Treino e Agenda & Notas." />
+  <title>Jero Hub • Cockpit Pessoal</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    (function () {
+      var t = localStorage.getItem("jero_hub_theme_v1") || "obsidian";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- ========================================================= -->
+    <!-- LEFT SIDEBAR (CLEAN & MINIMAL)                            -->
+    <!-- ========================================================= -->
+    <aside class="app-sidebar">
+      <div class="sidebar-top">
+        <div class="brand-wrap">
+          <div class="brand-monogram">JH</div>
+          <div>
+            <div class="brand-title">Jero Hub <span class="ver-badge">@jero.labs</span></div>
+            <div class="brand-sub" id="greetingLine">Fortaleza • Carregando...</div>
+          </div>
+        </div>
+
+        <nav class="side-nav" role="tablist" aria-label="Seções principais">
+          <button class="tab-btn active" data-tab="hub" role="tab" aria-selected="true">
+            <span>🧭 Hub Central</span>
+          </button>
+          <button class="tab-btn" data-tab="treino" role="tab" aria-selected="false">
+            <span>🏋️ Micro-Treino</span>
+            <span class="side-count" id="sideTreinoCount">0/9</span>
+          </button>
+          <button class="tab-btn" data-tab="notas" role="tab" aria-selected="false">
+            <span>📅 Agenda &amp; Notas</span>
+            <span class="side-count" id="sideCalCount" style="display:none;">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button class="side-util-btn" id="btnToggleTheme" title="Alternar entre Obsidian (Escuro) e Creme SIRA (Claro)">
+          <span id="themeToggleLabel">☀️ Tema Creme</span>
+        </button>
+        <button class="side-util-btn" id="btnBackupModal" title="Backup / Exportar / Importar JSON">💾 Backup JSON</button>
+      </div>
+    </aside>
+
+    <!-- ========================================================= -->
+    <!-- RIGHT COMMAND DECK                                        -->
+    <!-- ========================================================= -->
+    <div class="command-deck">
+      <header class="deck-topbar">
+        <div class="deck-meta">
+          <span class="deck-kicker" id="deckSectionTitle">HUB CENTRAL</span>
+          <span class="deck-sep">•</span>
+          <span class="deck-status" id="pwaStatus">Sincronizando...</span>
+        </div>
+        <div class="top-actions">
+          <button class="workout-mini-pill" id="workoutMiniPill" title="Ir para o Micro-Treino de hoje">
+            🏋️ <span id="miniPillText">Treino</span>
+          </button>
+          <button class="icon-btn" id="btnToggleThemeTop" title="Alternar Obsidian / Creme SIRA">☀️</button>
+        </div>
+      </header>
+
+      <!-- TAB 1: HUB CENTRAL (DECLUTTERED) -->
+      <main id="view-hub" class="view active">
+        <section class="search-bar-wrap">
+          <div class="search-box">
+            <span class="search-ico">🔍</span>
+            <input
+              type="search"
+              id="hubSearch"
+              placeholder="Buscar projeto, portal ou ferramenta... (Enter abre o 1º)"
+              autocomplete="off"
+            />
+            <kbd class="kbd-hint">Ctrl+K</kbd>
+          </div>
+          <button class="btn-secondary" id="btnAddLink">＋ Link</button>
+        </section>
+
+        <section class="hub-grid" id="hubGrid"></section>
+      </main>
+
+      <!-- TAB 2: FICHA DO PROJETO (#projeto/<id>) -->
+      <main id="view-projeto" class="view">
+        <div class="proj-head-bar">
+          <button class="btn-secondary" id="btnBackToHub">← Voltar ao Hub</button>
+          <span class="svc-pill" id="projStatusBadge">Status</span>
+        </div>
+
+        <section class="panel proj-hero-panel">
+          <h2 class="proj-title" id="projTitle">Projeto</h2>
+          <div class="proj-stack" id="projStack"></div>
+          <p class="proj-summary" id="projSummary"></p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">
+            <span>🔗 Links Importantes</span>
+            <span class="panel-hint">Acesso rápido • Produção, Infra &amp; Código</span>
+          </div>
+          <div class="proj-links-grid" id="projLinksGrid"></div>
+        </section>
+
+        <!-- Widget opcional de Radar (exibido apenas na ficha da Track 034 · Estágios) -->
+        <section id="projEstagiosWidget" style="display:none;">
+          <div id="estagiosRadarBox" class="radar-banner" style="display:none;"></div>
+
+          <div class="kpi-grid estagios-kpis">
+            <div class="kpi"><div class="val" id="estKpiFortaleza">-</div><div class="lbl">Fortaleza</div></div>
+            <div class="kpi"><div class="val" id="estKpiRemotas">-</div><div class="lbl">Remotas</div></div>
+            <div class="kpi"><div class="val" id="estKpiProntas">-</div><div class="lbl">Prontas p/ Envio</div></div>
+            <div class="kpi"><div class="val" id="estKpiTrava">-</div><div class="lbl">Em Trava (14d)</div></div>
+          </div>
+
+          <section class="panel">
+            <div class="panel-title">
+              <span>🕒 Últimos Disparos &amp; Trava de 14 Dias</span>
+              <div class="cal-controls">
+                <span class="panel-hint" id="estagiosLastScan"></span>
+                <button class="btn-ghost-sm" id="btnRefreshEstagios">↻</button>
+              </div>
+            </div>
+            <div class="est-list" id="estDisparosList"></div>
+          </section>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">
+            <span>🗒️ Notas, Ideias &amp; Sugestões do Projeto</span>
+            <span class="save-badge" id="projNoteSaveBadge">Salvo em disco</span>
+          </div>
+          <textarea
+            id="projectNoteArea"
+            class="notes-area"
+            placeholder="Anote ideias, ajustes, sugestões, pendências ou próximos passos deste projeto para digerir depois... (salva automaticamente)"
+          ></textarea>
+        </section>
+      </main>
+
+      <!-- TAB 3: MICRO-TREINO (HALTERES FASE 1 — INTOCADA) -->
+      <main id="view-treino" class="view">
+        <div class="treino-topbar">
+          <div>
+            <h2 class="section-h2">🏋️ Micro-Treino • Halteres (Fase 1)</h2>
+            <p class="section-sub">~7,5–8,5 kg/haltere • Exercise Snacks nos intervalos do dia</p>
+          </div>
+          <div class="date-nav">
+            <button id="prevDay" title="Dia anterior">◀</button>
+            <div class="date-label" id="dateLabel">Hoje</div>
+            <button id="nextDay" title="Próximo dia">▶</button>
+            <button id="goToday">Hoje</button>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-top">
+            <div class="day-switcher">
+              <button class="day-pill" data-day="A" id="btnDayA">DIA A • Puxar</button>
+              <button class="day-pill" data-day="B" id="btnDayB">DIA B • Empurrar</button>
+              <button class="day-pill" data-day="R" id="btnDayR">Descanso</button>
+            </div>
+            <div class="hero-right">
+              <a class="btn-secondary" href="./assets/treino/Guia_Micro_Treino_Halteres_Fase1.pdf" target="_blank" rel="noopener">📄 Cartilha PDF</a>
+              <button class="btn-secondary" id="btnToggleGuide">⚡ Compacto</button>
+              <button class="round-btn" id="btnRound">⚡ Rodada (+1 nos 3)</button>
+            </div>
+          </div>
+          <div class="progress-meta">
+            <span id="progressText"><strong>0 / 9</strong> séries concluídas</span>
+            <span class="status-chip" id="statusChip">Não iniciado</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+        </div>
+
+        <div id="workoutContainer"></div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>📊 Consistência &amp; Últimos 28 Dias</span>
+            <span class="panel-hint">Clique em qualquer dia para editar</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="val" id="kpiStreak">0</div><div class="lbl">Dias seguidos</div></div>
+            <div class="kpi"><div class="val" id="kpiFull">0</div><div class="lbl">Dias 100% (9/9)</div></div>
+            <div class="kpi"><div class="val" id="kpiSets">0</div><div class="lbl">Séries totais</div></div>
+            <div class="kpi"><div class="val" id="kpiRate">0%</div><div class="lbl">Cumprimento (14d)</div></div>
+          </div>
+          <div class="heatmap" id="heatmap"></div>
+          <div class="legend">
+            <span><i class="lg-dot" style="background:var(--ok)"></i> Completo (9/9)</span>
+            <span><i class="lg-dot" style="background:var(--warn)"></i> Parcial (1–8/9)</span>
+            <span><i class="lg-dot" style="background:var(--danger);opacity:0.65"></i> Pulado (0/9)</span>
+            <span><i class="lg-dot" style="background:var(--sky);opacity:0.6"></i> Descanso</span>
+          </div>
+        </div>
+      </main>
+
+      <!-- TAB 4: AGENDA (GOOGLE CALENDAR) + PENDÊNCIAS/IDEIAS + NOTAS -->
+      <main id="view-notas" class="view">
+        <section class="panel cal-panel">
+          <div class="panel-title">
+            <span>📅 Próximos Compromissos • Google Calendar</span>
+            <div class="cal-controls">
+              <button class="btn-ghost-sm active-range" data-cal-days="7">7 dias</button>
+              <button class="btn-ghost-sm" data-cal-days="14">14 dias</button>
+              <button class="btn-ghost-sm" id="btnRefreshCal" title="Recarregar do Google Calendar">↻</button>
+              <a class="btn-ghost-sm" href="https://calendar.google.com/calendar/u/0/r/week" target="_blank" rel="noopener">Abrir ↗</a>
+            </div>
+          </div>
+          <div id="calendarList" class="cal-list">
+            <div class="est-row-sub">Carregando compromissos via gcal-cli...</div>
+          </div>
+        </section>
+
+        <section class="panel pend-panel">
+          <div class="panel-title">
+            <span>📌 Pendências &amp; Ideias (HQ)</span>
+            <div class="cal-controls" id="pendSectionTabs">
+              <button class="btn-ghost-sm active-range" data-pend-sec="imediatas">🔥 Imediatas <span id="pendCountImediatas"></span></button>
+              <button class="btn-ghost-sm" data-pend-sec="aguardando">⏳ Aguardando <span id="pendCountAguardando"></span></button>
+              <button class="btn-ghost-sm" data-pend-sec="ideias">💡 Ideias <span id="pendCountIdeias"></span></button>
+              <button class="btn-ghost-sm" data-pend-sec="todas">Todas</button>
+              <button class="btn-ghost-sm" id="btnArchiveDonePend" style="display:none;" title="Mover itens concluídos para o histórico no arquivo">🗄️ Arquivar (<span id="pendDoneCount">0</span>)</button>
+              <button class="btn-ghost-sm" id="btnRefreshPend" title="Recarregar PENDENCIAS_E_IDEIAS.md">↻</button>
+            </div>
+          </div>
+          <div id="pendenciasList" class="pend-list">
+            <div class="est-row-sub">Carregando pendências do HQ...</div>
+          </div>
+          <form class="todo-form pend-add-form" id="pendAddForm">
+            <input type="text" id="pendAddInput" placeholder="Adicionar nova pendência ou ideia nesta aba (salva em PENDENCIAS_E_IDEIAS.md)..." autocomplete="off" />
+            <button type="submit" class="btn-primary-sm">Salvar</button>
+          </form>
+        </section>
+
+        <div class="notes-layout">
+          <section class="panel">
+            <div class="panel-title">
+              <span>✅ Checklist Rápido</span>
+              <button class="btn-ghost-sm" id="btnClearDone">Limpar concluídas</button>
+            </div>
+            <form class="todo-form" id="todoForm">
+              <input type="text" id="todoInput" placeholder="Nova pendência rápida (Enter)..." autocomplete="off" />
+              <button type="submit" class="btn-primary-sm">Add</button>
+            </form>
+            <ul class="todo-list" id="todoList"></ul>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title">
+              <span>🗒️ Bloco de Notas</span>
+              <span class="save-badge" id="notesSaveBadge">Salvo localmente</span>
+            </div>
+            <textarea
+              id="quickNotes"
+              class="notes-area"
+              placeholder="Anote links temporários, lembretes de aula, ideias ou comandos rápidos..."
+            ></textarea>
+          </section>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <span>Jero Hub • @jero.labs</span>
+        <span>Persistência JSON em disco</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- MODAL: ADICIONAR / EDITAR LINK -->
+  <div class="modal-backdrop" id="linkModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="linkModalTitle">Novo Atalho</h3>
+        <button class="modal-close" id="closeLinkModal" aria-label="Fechar">✕</button>
+      </div>
+      <form id="linkForm" class="modal-form">
+        <input type="hidden" id="editLinkCat" />
+        <input type="hidden" id="editLinkId" />
+        <label>
+          Categoria
+          <select id="fCategory" required></select>
+        </label>
+        <label>
+          Título
+          <input type="text" id="fTitle" required placeholder="Ex.: Plataforma A — Senac" />
+        </label>
+        <label>
+          URL (ou #treino / #estagios / caminho relativo)
+          <input type="text" id="fUrl" required placeholder="https://..." />
+        </label>
+        <label>
+          Subtítulo (tooltip)
+          <input type="text" id="fSubtitle" placeholder="Para que serve este atalho" />
+        </label>
+        <div class="form-row-2">
+          <label>
+            Badge (opcional)
+            <input type="text" id="fBadge" placeholder="Ex.: AVA, SIG, Dev" />
+          </label>
+          <label>
+            Tags de busca (opcional)
+            <input type="text" id="fTags" placeholder="palavras-chave" />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-danger" id="btnDeleteLink" style="display:none;">Excluir</button>
+          <div style="flex:1"></div>
+          <button type="button" class="btn-secondary" id="cancelLinkModal">Cancelar</button>
+          <button type="submit" class="btn-primary-sm">Salvar Link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BACKUP & SINCRONIA JSON -->
+  <div class="modal-backdrop" id="backupModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>💾 Backup &amp; Portabilidade (JSON)</h3>
+        <button class="modal-close" id="closeBackupModal" aria-label="Fechar">✕</button>
+      </div>
+      <p class="modal-desc">
+        Exporte ou restaure todos os dados do <strong>Jero Hub</strong> (atalhos personalizados, histórico de Micro-Treino e notas/checklist).
+      </p>
+      <div class="backup-actions">
+        <button class="btn-primary-sm" id="btnExportAll">⬇️ Exportar Backup Completo (.json)</button>
+        <button class="btn-secondary" id="btnExportTreino">🏋️ Exportar Só Micro-Treino (.json)</button>
+        <button class="btn-secondary" id="btnImportAll">⬆️ Importar JSON (Hub ou tracker.html)</button>
+        <button class="btn-danger" id="btnResetLinks">↺ Restaurar Links Padrão</button>
+        <input type="file" id="fileImportAny" accept="application/json" style="display:none" />
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX DE ILUSTRAÇÃO DE EXERCÍCIO -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-inner">
+      <img id="lightboxImg" src="" alt="" />
+      <div class="lightbox-cap" id="lightboxCap"></div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

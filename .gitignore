@@ -1,0 +1,14 @@
+.DS_Store
+*.bak
+*.tmp
+*.pyc
+__pycache__/
+.env
+.env.*
+assets/preview_*.png
+
+# Dados pessoais/locais (não publicar no GitHub Pages)
+data/backups/
+data/notes_state.json
+data/project_notes.json
+data/workout_history.json
