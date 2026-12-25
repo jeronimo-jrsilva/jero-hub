@@ -108,6 +108,35 @@ body {
   display: grid;
   grid-template-columns: 232px 1fr;
   min-height: 100vh;
+  transition: grid-template-columns 0.18s ease;
+}
+
+@media (min-width: 901px) {
+  body.sidebar-collapsed .app-layout {
+    grid-template-columns: 0px 1fr;
+  }
+  body.sidebar-collapsed .app-sidebar {
+    padding: 0;
+    border-right: none;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+  body.sidebar-collapsed .command-deck {
+    max-width: 1320px;
+  }
+}
+
+.sidebar-toggle-btn {
+  width: 30px;
+  height: 30px;
+  font-size: 0.88rem;
+  border-radius: 7px;
+}
+body.sidebar-collapsed .sidebar-toggle-btn {
+  border-color: var(--accent-border);
+  color: var(--accent-ink);
+  background: var(--accent-soft);
 }
 
 .app-sidebar {
@@ -184,8 +213,30 @@ body {
   color: var(--muted);
 }
 body.mode-static .cal-panel,
-body.mode-static .pend-panel { display: none; }
+body.mode-static .pend-panel,
+body.mode-static .local-only { display: none !important; }
 body.mode-static .static-online-bar { display: flex; }
+
+.hub-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1100;
+  background: var(--surface-2);
+  border: 1px solid var(--ok);
+  color: var(--text-strong);
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.hub-toast.show { opacity: 1; transform: translateY(0); }
+.hub-toast.err { border-color: var(--danger); color: var(--danger-ink); }
 .brand-monogram {
   width: 36px;
   height: 36px;
@@ -1452,7 +1503,7 @@ body.mode-static .static-online-bar { display: flex; }
   .sidebar-bottom { display: none; }
   .deck-topbar { display: none; }
 
-  /* 2) Bottom Tab Bar fixa estilo app nativo (3 colunas iguais) */
+  /* 2) Bottom Tab Bar fixa estilo app nativo */
   .side-nav {
     position: fixed;
     left: 0;
@@ -1468,6 +1519,7 @@ body.mode-static .static-online-bar { display: flex; }
     border-top: 1px solid var(--border);
     box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.28);
   }
+  .hub-toast { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); right: 12px; left: 12px; }
   .side-nav .tab-btn {
     position: relative;
     flex-direction: column;

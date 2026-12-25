@@ -9,8 +9,24 @@ const KEYS = {
   NOTES: "jero_hub_notes_v1",
   TODOS: "jero_hub_todos_v1",
   THEME: "jero_hub_theme_v1",
-  PROJECT_NOTES: "jero_hub_project_notes_v1"
+  PROJECT_NOTES: "jero_hub_project_notes_v1",
+  SIDEBAR: "jero_hub_sidebar_collapsed_v1"
 };
+
+function applySidebarState(collapsed) {
+  const isCollapsed = Boolean(collapsed);
+  document.body.classList.toggle("sidebar-collapsed", isCollapsed);
+  localStorage.setItem(KEYS.SIDEBAR, isCollapsed ? "1" : "0");
+  const btn = document.getElementById("btnToggleSidebar");
+  if (btn) {
+    btn.title = isCollapsed ? "Mostrar barra lateral (Ctrl+B)" : "Ocultar barra lateral (Ctrl+B)";
+    btn.setAttribute("aria-expanded", String(!isCollapsed));
+  }
+}
+
+function toggleSidebar() {
+  applySidebarState(!document.body.classList.contains("sidebar-collapsed"));
+}
 
 function applyTheme(theme) {
   const valid = theme === "creme" ? "creme" : "obsidian";
@@ -390,9 +406,23 @@ const TAB_LABELS = {
   notas: "AGENDA & NOTAS"
 };
 
+let hubToastTimer = null;
+function showHubToast(msg, isError = false) {
+  const el = document.getElementById("hubToast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.toggle("err", isError);
+  el.classList.add("show");
+  clearTimeout(hubToastTimer);
+  hubToastTimer = setTimeout(() => el.classList.remove("show"), 3500);
+}
+
 function switchTab(tabName) {
   document.querySelectorAll(".tab-btn").forEach((btn) => {
-    const active = btn.dataset.tab === tabName || (tabName === "projeto" && btn.dataset.tab === "hub");
+    const active =
+      btn.dataset.tab === tabName ||
+      (tabName === "projeto" && btn.dataset.tab === "hub") ||
+      (tabName === "agente" && btn.dataset.tab === "agentes");
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-selected", String(active));
   });
@@ -401,13 +431,36 @@ function switchTab(tabName) {
   });
   const titleEl = document.getElementById("deckSectionTitle");
   if (titleEl) titleEl.textContent = TAB_LABELS[tabName] || "JERO HUB";
-  if (tabName !== "projeto" && location.hash !== `#${tabName}`) {
+  if (tabName !== "projeto" && tabName !== "agente" && location.hash !== `#${tabName}`) {
     history.replaceState(null, "", `#${tabName}`);
   }
   if (tabName === "notas") {
     loadCalendarUpcoming(calendarDays, false);
     loadPendencias();
   }
+  if (window.JeroLocalPlugin && typeof window.JeroLocalPlugin.onTabChange === "function") {
+    window.JeroLocalPlugin.onTabChange(tabName);
+  }
+}
+
+function loadLocalPluginScript() {
+  return new Promise((resolve) => {
+    const sc = document.createElement("script");
+    sc.src = "./local/agents.js";
+    sc.onload = () => {
+      if (window.JeroLocalPlugin && typeof window.JeroLocalPlugin.init === "function") {
+        window.JeroLocalPlugin.init({
+          esc,
+          switchTab,
+          showHubToast,
+          registerTabLabel: (k, v) => { TAB_LABELS[k] = v; },
+        });
+      }
+      resolve(true);
+    };
+    sc.onerror = () => resolve(false);
+    document.body.appendChild(sc);
+  });
 }
 
 function openProjectView(projectId) {
@@ -511,6 +564,9 @@ function renderHub() {
   for (const cat of linksData.categories) {
     if (activeCategory !== "all" && cat.id !== activeCategory) continue;
     const filteredLinks = cat.links.filter((lk) => {
+      if (!diskSyncEnabled && (lk.localOnly || /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(lk.url || ""))) {
+        return false;
+      }
       if (!q) return true;
       const hay = `${lk.title} ${lk.subtitle || ""} ${lk.badge || ""} ${lk.tags || ""} ${cat.title}`.toLowerCase();
       return hay.includes(q);
@@ -1232,6 +1288,16 @@ function bindEvents() {
   document.getElementById("btnBackupModal").addEventListener("click", () => backupModal.classList.add("open"));
   const btnBackupMob = document.getElementById("btnBackupModalMobile");
   if (btnBackupMob) btnBackupMob.addEventListener("click", () => backupModal.classList.add("open"));
+
+  // Sidebar toggle (Desktop) + Ctrl+B shortcut
+  document.getElementById("btnToggleSidebar")?.addEventListener("click", toggleSidebar);
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
+      e.preventDefault();
+      toggleSidebar();
+    }
+  });
+
   document.getElementById("closeBackupModal").addEventListener("click", () => backupModal.classList.remove("open"));
   backupModal.addEventListener("click", (e) => { if (e.target === backupModal) backupModal.classList.remove("open"); });
 
@@ -1611,6 +1677,7 @@ function renderPendencias() {
    ========================================================================= */
 async function bootstrap() {
   applyTheme(localStorage.getItem(KEYS.THEME) || "obsidian");
+  applySidebarState(localStorage.getItem(KEYS.SIDEBAR) === "1");
   const synced = await syncStateFromServer();
   document.body.classList.toggle("mode-static", !synced);
   if (!linksData) {
@@ -1631,6 +1698,7 @@ async function bootstrap() {
   renderTodos();
   if (synced) {
     loadEstagiosStatus();
+    await loadLocalPluginScript();
   }
   loadCalendarUpcoming(7, false);
   loadPendencias();
@@ -1638,6 +1706,8 @@ async function bootstrap() {
   const initialHash = location.hash.replace("#", "");
   if (initialHash.startsWith("projeto/")) {
     openProjectView(initialHash.slice("projeto/".length));
+  } else if (window.JeroLocalPlugin && window.JeroLocalPlugin.handleInitialHash && window.JeroLocalPlugin.handleInitialHash(initialHash)) {
+    // rota tratada pelo plugin local
   } else if (["hub", "treino", "notas"].includes(initialHash)) {
     switchTab(initialHash);
   }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "jero-hub-v12";
+const CACHE_NAME = "jero-hub-v16";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -38,7 +38,7 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/local/")) return;
 
   // Network-first for HTML/JSON/JS so updates appear fast, with offline cache fallback
   event.respondWith(

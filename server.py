@@ -27,6 +27,7 @@ import re
 import shutil
 import socket
 import subprocess
+import sys
 import tempfile
 import threading
 from datetime import datetime, timezone
@@ -54,6 +55,16 @@ ESTAGIOS_SCANNER = ESTAGIOS_DIR / "rastreador_vagas.py"
 SIRA_DIR = HOME_DIR / "G-Sync" / "06_Projetos" / "ads-senac-recaps" / "cockpit"
 ATOGOV_DIR = HOME_DIR / "G-Sync" / "00_HQ" / "conductor" / "tracks" / "037-gerador-tr-edital-gov" / "atogov"
 GCAL_CLI = HOME_DIR / "G-Sync" / "00_HQ" / "scripts" / "gcal_cli.py"
+
+# Plugins locais opcionais (pasta ./local/ fica no .gitignore e nunca vai ao GitHub)
+LOCAL_PLUGIN_API = None
+if (BASE_DIR / "local" / "agents_api.py").exists():
+    try:
+        if str(BASE_DIR) not in sys.path:
+            sys.path.insert(0, str(BASE_DIR))
+        from local import agents_api as LOCAL_PLUGIN_API
+    except Exception:
+        LOCAL_PLUGIN_API = None
 PENDENCIAS_FILE = HOME_DIR / "G-Sync" / "00_HQ" / "PENDENCIAS_E_IDEIAS.md"
 
 CALENDAR_LOCK = threading.Lock()
@@ -908,6 +919,9 @@ class JeroHubHandler(SimpleHTTPRequestHandler):
             self._send_json(HTTPStatus.OK, parse_pendencias_md())
             return
 
+        if LOCAL_PLUGIN_API and LOCAL_PLUGIN_API.handle_get(self, path, parsed):
+            return
+
         if path.startswith("/api/"):
             self._send_json(HTTPStatus.NOT_FOUND, {"error": "Endpoint não encontrado."})
             return
@@ -1040,6 +1054,9 @@ class JeroHubHandler(SimpleHTTPRequestHandler):
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": msg_ar})
                 return
             self._send_json(HTTPStatus.OK, {"ok": True, "archived": count_ar, "pendencias": parse_pendencias_md()})
+            return
+
+        if LOCAL_PLUGIN_API and LOCAL_PLUGIN_API.handle_post(self, path, body):
             return
 
         self._send_json(HTTPStatus.NOT_FOUND, {"error": "Endpoint não encontrado."})

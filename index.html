@@ -67,6 +67,7 @@
     <div class="command-deck">
       <header class="deck-topbar">
         <div class="deck-meta">
+          <button class="icon-btn icon-btn-sm sidebar-toggle-btn" id="btnToggleSidebar" title="Ocultar / mostrar barra lateral (Ctrl+B)" aria-label="Alternar barra lateral">◧</button>
           <span class="deck-kicker" id="deckSectionTitle">HUB CENTRAL</span>
           <span class="deck-sep">•</span>
           <span class="deck-status" id="pwaStatus">Sincronizando...</span>
@@ -355,6 +356,8 @@
       </div>
     </div>
   </div>
+
+  <div class="hub-toast" id="hubToast" role="status" aria-live="polite"></div>
 
   <!-- LIGHTBOX DE ILUSTRAÇÃO DE EXERCÍCIO -->
   <div class="lightbox" id="lightbox">

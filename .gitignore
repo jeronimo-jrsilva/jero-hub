@@ -8,6 +8,7 @@ __pycache__/
 assets/preview_*.png
 
 # Dados pessoais/locais (não publicar no GitHub Pages)
+local/
 data/backups/
 data/notes_state.json
 data/project_notes.json
