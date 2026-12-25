@@ -1,4 +1,4 @@
-const CACHE_NAME = "jero-hub-v11";
+const CACHE_NAME = "jero-hub-v12";
 const PRECACHE_URLS = [
   "./",
   "./index.html",

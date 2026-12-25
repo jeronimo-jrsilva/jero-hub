@@ -86,6 +86,11 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 body {
   font-family: var(--mono);
   background: var(--bg);
@@ -139,6 +144,11 @@ body {
   align-items: center;
   gap: 10px;
   min-width: 0;
+  flex: 1;
+}
+.brand-id > div:not(.brand-monogram) {
+  min-width: 0;
+  overflow: hidden;
 }
 .mobile-top-actions {
   display: none;
@@ -1395,26 +1405,39 @@ body.mode-static .static-online-bar { display: flex; }
 
 /* RESPONSIVE (NIRI HALF-SCREEN & MOBILE APP UX) */
 @media (max-width: 900px) {
-  .app-layout { grid-template-columns: 1fr; }
+  .app-layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: 100%;
+    max-width: 100%;
+  }
 
-  /* 1) Header único compacto e fixo no topo */
+  /* 1) Header único compacto e fixo no topo
+     NOTA: sem backdrop-filter aqui, pois backdrop-filter cria containing block
+     para filhos position:fixed (.side-nav) e quebrava a barra inferior! */
   .app-sidebar {
     position: sticky;
     top: 0;
     z-index: 60;
+    flex-shrink: 0;
+    width: 100%;
+    min-width: 0;
     height: auto;
     overflow: visible;
     border-right: none;
     border-bottom: 1px solid var(--border);
-    padding: 10px 14px;
-    background: color-mix(in srgb, var(--sidebar-bg) 92%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    padding: 10px 12px;
+    background: var(--sidebar-bg);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
   }
+  .sidebar-top { min-width: 0; width: 100%; }
   .brand-wrap {
     padding-bottom: 0;
     margin-bottom: 0;
     border-bottom: none;
+    width: 100%;
+    min-width: 0;
   }
   .brand-monogram { width: 32px; height: 32px; font-size: 0.82rem; }
   .brand-title { font-size: 0.9rem; }
@@ -1436,14 +1459,13 @@ body.mode-static .static-online-bar { display: flex; }
     right: 0;
     bottom: 0;
     z-index: 120;
+    width: 100%;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
     padding: 7px 10px calc(7px + env(safe-area-inset-bottom, 0px));
-    background: color-mix(in srgb, var(--sidebar-bg) 95%, transparent);
+    background: var(--sidebar-bg);
     border-top: 1px solid var(--border);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.28);
   }
   .side-nav .tab-btn {
@@ -1454,6 +1476,7 @@ body.mode-static .static-online-bar { display: flex; }
     gap: 2px;
     padding: 6px 4px;
     min-height: 46px;
+    min-width: 0;
     border-radius: 10px;
     text-align: center;
   }
@@ -1475,46 +1498,77 @@ body.mode-static .static-online-bar { display: flex; }
 
   .side-quick-list, .side-section-label:not(:first-of-type) { display: none; }
 
-  /* Espaço inferior p/ Bottom Tab Bar não cobrir conteúdo */
+  /* Espaço inferior p/ Bottom Tab Bar não cobrir conteúdo + trava de largura 100% */
   .command-deck {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     padding: 12px 12px calc(86px + env(safe-area-inset-bottom, 0px));
   }
 
   /* 3) Busca + botão "+ Link" sempre na mesma linha + anti-zoom iOS (16px) */
-  .search-bar-wrap { flex-wrap: nowrap; gap: 8px; }
-  .search-box { min-width: 0; padding: 0 10px; }
+  .search-bar-wrap {
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+  .search-box {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 10px;
+  }
+  .search-box input {
+    width: 100%;
+    min-width: 0;
+  }
+  #btnAddLink {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 8px 10px;
+  }
   .search-box input,
   .todo-form input,
   .notes-area,
   .modal-form input,
   .modal-form select {
     font-size: 16px;
+    min-width: 0;
   }
+  .todo-form { width: 100%; min-width: 0; }
+  .todo-form input { width: 100%; }
   .kbd-hint { display: none; }
 
-  /* 4) Cards & Grids mobile */
-  .estagios-columns, .notes-layout { grid-template-columns: 1fr; }
-  .ex-card { grid-template-columns: 1fr; }
+  /* 4) Cards & Grids mobile com minmax(0, 1fr) (zero overflow horizontal) */
+  .estagios-columns, .notes-layout { grid-template-columns: minmax(0, 1fr); }
+  .ex-card { grid-template-columns: minmax(0, 1fr); min-width: 0; }
   .ex-media { border-right: none; border-bottom: 1px solid var(--border); }
-  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-  .hub-grid { grid-template-columns: 1fr; gap: 12px; }
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hub-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .cat-card, .panel, .link-item, .proj-link-card { min-width: 0; max-width: 100%; }
+  .proj-links-grid { grid-template-columns: minmax(0, 1fr); }
 
   /* 5) Micro-Treino ergonomia 1 polegar */
   .treino-topbar { flex-direction: column; align-items: stretch; gap: 10px; }
-  .date-nav { width: 100%; justify-content: space-between; }
-  .date-nav button { min-height: 36px; padding: 6px 11px; }
+  .date-nav { width: 100%; justify-content: space-between; min-width: 0; }
+  .date-nav button { min-height: 36px; padding: 6px 9px; }
+  .date-label { min-width: 0; flex: 1; font-size: 0.74rem; }
   .day-switcher {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
     gap: 6px;
   }
-  .day-pill { text-align: center; padding: 8px 6px; min-height: 38px; font-size: 0.7rem; }
+  .day-pill { text-align: center; padding: 8px 4px; min-height: 38px; font-size: 0.68rem; min-width: 0; }
   .hero-right { width: 100%; }
   .hero-right > a,
-  .hero-right > .btn-secondary { flex: 1; text-align: center; min-height: 38px; }
+  .hero-right > .btn-secondary { flex: 1; text-align: center; min-height: 38px; justify-content: center; }
   .round-btn { flex: 1 1 100%; min-height: 44px; font-size: 0.82rem; }
-  .set-btn { min-height: 44px; font-size: 0.82rem; }
+  .set-btn { min-height: 44px; font-size: 0.8rem; padding: 8px 4px; }
+  .heatmap { gap: 4px; }
+  .hm-cell { min-width: 0; padding: 5px 1px; }
+  .hm-day { font-size: 0.74rem; }
+  .hm-score { font-size: 0.58rem; }
 
   /* 6) Pendências & Agenda sem espremer texto */
   .pend-item { flex-wrap: wrap; }
