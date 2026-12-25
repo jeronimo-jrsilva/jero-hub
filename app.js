@@ -22,6 +22,8 @@ function applyTheme(theme) {
   if (lbl) lbl.textContent = valid === "creme" ? "🌙 Tema Obsidian" : "☀️ Tema Creme";
   const topBtn = document.getElementById("btnToggleThemeTop");
   if (topBtn) topBtn.textContent = valid === "creme" ? "🌙" : "☀️";
+  const mobBtn = document.getElementById("btnToggleThemeMobile");
+  if (mobBtn) mobBtn.textContent = valid === "creme" ? "🌙" : "☀️";
 }
 
 function toggleTheme() {
@@ -949,6 +951,8 @@ function bindEvents() {
   if (btnThemeSide) btnThemeSide.addEventListener("click", toggleTheme);
   const btnThemeTop = document.getElementById("btnToggleThemeTop");
   if (btnThemeTop) btnThemeTop.addEventListener("click", toggleTheme);
+  const btnThemeMob = document.getElementById("btnToggleThemeMobile");
+  if (btnThemeMob) btnThemeMob.addEventListener("click", toggleTheme);
 
   const sideCatNav = document.getElementById("sideCategoryNav");
   if (sideCatNav) {
@@ -1226,6 +1230,8 @@ function bindEvents() {
   // Backup Modal
   const backupModal = document.getElementById("backupModal");
   document.getElementById("btnBackupModal").addEventListener("click", () => backupModal.classList.add("open"));
+  const btnBackupMob = document.getElementById("btnBackupModalMobile");
+  if (btnBackupMob) btnBackupMob.addEventListener("click", () => backupModal.classList.add("open"));
   document.getElementById("closeBackupModal").addEventListener("click", () => backupModal.classList.remove("open"));
   backupModal.addEventListener("click", (e) => { if (e.target === backupModal) backupModal.classList.remove("open"); });
 
@@ -1606,6 +1612,7 @@ function renderPendencias() {
 async function bootstrap() {
   applyTheme(localStorage.getItem(KEYS.THEME) || "obsidian");
   const synced = await syncStateFromServer();
+  document.body.classList.toggle("mode-static", !synced);
   if (!linksData) {
     await initLinksData();
   }

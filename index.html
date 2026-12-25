@@ -25,23 +25,29 @@
     <aside class="app-sidebar">
       <div class="sidebar-top">
         <div class="brand-wrap">
-          <div class="brand-monogram">JH</div>
-          <div>
-            <div class="brand-title">Jero Hub <span class="ver-badge">@jero.labs</span></div>
-            <div class="brand-sub" id="greetingLine">Fortaleza • Carregando...</div>
+          <div class="brand-id">
+            <div class="brand-monogram">JH</div>
+            <div>
+              <div class="brand-title">Jero Hub <span class="ver-badge">@jero.labs</span></div>
+              <div class="brand-sub" id="greetingLine">Fortaleza • Carregando...</div>
+            </div>
+          </div>
+          <div class="mobile-top-actions">
+            <button class="icon-btn icon-btn-sm" id="btnToggleThemeMobile" title="Alternar Obsidian / Creme SIRA" aria-label="Alternar tema">☀️</button>
+            <button class="icon-btn icon-btn-sm" id="btnBackupModalMobile" title="Backup / Exportar / Importar JSON" aria-label="Backup JSON">💾</button>
           </div>
         </div>
 
         <nav class="side-nav" role="tablist" aria-label="Seções principais">
           <button class="tab-btn active" data-tab="hub" role="tab" aria-selected="true">
-            <span>🧭 Hub Central</span>
+            <span class="tab-main"><span class="tab-ico">🧭</span><span class="tab-lbl">Hub Central</span><span class="tab-lbl-short">Hub</span></span>
           </button>
           <button class="tab-btn" data-tab="treino" role="tab" aria-selected="false">
-            <span>🏋️ Micro-Treino</span>
+            <span class="tab-main"><span class="tab-ico">🏋️</span><span class="tab-lbl">Micro-Treino</span><span class="tab-lbl-short">Treino</span></span>
             <span class="side-count" id="sideTreinoCount">0/9</span>
           </button>
           <button class="tab-btn" data-tab="notas" role="tab" aria-selected="false">
-            <span>📅 Agenda &amp; Notas</span>
+            <span class="tab-main"><span class="tab-ico">📅</span><span class="tab-lbl">Agenda &amp; Notas</span><span class="tab-lbl-short">Agenda</span></span>
             <span class="side-count" id="sideCalCount" style="display:none;">0</span>
           </button>
         </nav>
@@ -121,12 +127,12 @@
             <div class="kpi"><div class="val" id="estKpiFortaleza">-</div><div class="lbl">Fortaleza</div></div>
             <div class="kpi"><div class="val" id="estKpiRemotas">-</div><div class="lbl">Remotas</div></div>
             <div class="kpi"><div class="val" id="estKpiProntas">-</div><div class="lbl">Prontas p/ Envio</div></div>
-            <div class="kpi"><div class="val" id="estKpiTrava">-</div><div class="lbl">Em Trava (14d)</div></div>
+            <div class="kpi"><div class="val" id="estKpiTrava">-</div><div class="lbl">Em Trava (45–60d)</div></div>
           </div>
 
           <section class="panel">
             <div class="panel-title">
-              <span>🕒 Últimos Disparos &amp; Trava de 14 Dias</span>
+              <span>🕒 Últimos Disparos &amp; Trava de 45–60 Dias</span>
               <div class="cal-controls">
                 <span class="panel-hint" id="estagiosLastScan"></span>
                 <button class="btn-ghost-sm" id="btnRefreshEstagios">↻</button>
@@ -209,6 +215,11 @@
 
       <!-- TAB 4: AGENDA (GOOGLE CALENDAR) + PENDÊNCIAS/IDEIAS + NOTAS -->
       <main id="view-notas" class="view">
+        <div class="static-online-bar" id="staticOnlineBar">
+          <span>📱 Modo Online PWA • Notas salvas neste aparelho (Agenda &amp; HQ ao vivo no PC)</span>
+          <a class="btn-ghost-sm" href="https://calendar.google.com/calendar/u/0/r/week" target="_blank" rel="noopener">📅 Calendar ↗</a>
+        </div>
+
         <section class="panel cal-panel">
           <div class="panel-title">
             <span>📅 Próximos Compromissos • Google Calendar</span>

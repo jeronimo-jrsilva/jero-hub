@@ -580,7 +580,9 @@ def parse_estagios_status() -> dict:
             if dt.tzinfo is not None:
                 dt = dt.replace(tzinfo=None)
             dias_passados = max(0, (now - dt).days)
-            dias_restantes = max(0, 14 - dias_passados)
+            comp_low = (item.get("company") or "").lower()
+            limite_cd = 60 if "fortes" in comp_low else 45
+            dias_restantes = max(0, limite_cd - dias_passados)
             data_fmt = dt.strftime("%d/%m/%Y")
             if dias_restantes > 0:
                 em_trava_14d += 1
