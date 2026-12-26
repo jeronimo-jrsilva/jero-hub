@@ -538,6 +538,21 @@ function updateClock() {
 /* =========================================================================
    TAB 1: HUB RENDER & EDITOR
    ========================================================================= */
+const HUB_COLLAPSE_KEY = "jero_hub_collapsed_cats_v1";
+function getCollapsedHubCats() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(HUB_COLLAPSE_KEY) || "[]"));
+  } catch {
+    return new Set();
+  }
+}
+function toggleHubCatCollapsed(catId) {
+  const set = getCollapsedHubCats();
+  if (set.has(catId)) set.delete(catId);
+  else set.add(catId);
+  localStorage.setItem(HUB_COLLAPSE_KEY, JSON.stringify([...set]));
+}
+
 function renderHub() {
   if (!linksData) return;
 
@@ -598,14 +613,19 @@ function renderHub() {
         }).join("")
       : `<div style="font-size:0.8rem;color:var(--muted);padding:6px 2px;">Nenhum link nesta categoria.</div>`;
 
+    const collapsedSet = getCollapsedHubCats();
+    const isCollapsed = !q && collapsedSet.has(cat.id);
+
     cards.push(`
-      <article class="cat-card">
+      <article class="cat-card ${isCollapsed ? "is-collapsed" : ""}">
         <div class="cat-card-head">
-          <div class="cat-card-title">
+          <button type="button" class="cat-card-toggle" data-toggle-cat="${esc(cat.id)}" aria-expanded="${!isCollapsed}" title="${isCollapsed ? "Expandir bloco" : "Minimizar bloco"}">
+            <span class="cat-chevron" aria-hidden="true">${isCollapsed ? "▸" : "▾"}</span>
             <span class="cat-dot" style="background:${esc(cat.accent || "#38bdf8")}"></span>
-            <span>${esc(cat.icon)} ${esc(cat.title)}</span>
-          </div>
-          <button class="cat-add-mini" data-add-cat="${esc(cat.id)}">＋</button>
+            <span class="cat-card-title-text">${esc(cat.icon)} ${esc(cat.title)}</span>
+            <span class="cat-count-pill">${filteredLinks.length}</span>
+          </button>
+          <button class="cat-add-mini" data-add-cat="${esc(cat.id)}" title="Adicionar atalho nesta categoria">＋</button>
         </div>
         <div class="link-list">${linksHtml}</div>
       </article>`);
@@ -914,6 +934,13 @@ function bindEvents() {
   }
 
   document.getElementById("hubGrid").addEventListener("click", async (e) => {
+    const toggleCatBtn = e.target.closest("[data-toggle-cat]");
+    if (toggleCatBtn) {
+      e.preventDefault();
+      toggleHubCatCollapsed(toggleCatBtn.dataset.toggleCat);
+      renderHub();
+      return;
+    }
     const startBtn = e.target.closest("[data-start-service]");
     if (startBtn) {
       e.preventDefault();

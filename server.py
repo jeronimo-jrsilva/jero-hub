@@ -919,6 +919,44 @@ class JeroHubHandler(SimpleHTTPRequestHandler):
             self._send_json(HTTPStatus.OK, parse_pendencias_md())
             return
 
+        # Rota estática local para a Checklist Mestre e Guias HTML ativos do HQ (funciona sem AGY!)
+        if path in ("/checklist", "/checklist/"):
+            target = (HOME_DIR / "G-Sync" / "00_HQ" / "checklist_pendencias.html").resolve()
+            if target.exists():
+                data = target.read_bytes()
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
+
+        if path.startswith("/hq/"):
+            hq_root = (HOME_DIR / "G-Sync" / "00_HQ").resolve()
+            rel = path[len("/hq/"):].lstrip("/")
+            try:
+                target = (hq_root / rel).resolve()
+                allowed_exts = {".html", ".htm", ".png", ".jpg", ".jpeg", ".svg", ".webp", ".css", ".js"}
+                if target.is_relative_to(hq_root) and target.is_file() and target.suffix.lower() in allowed_exts:
+                    import mimetypes
+                    ctype, _ = mimetypes.guess_type(str(target))
+                    ctype = ctype or "application/octet-stream"
+                    if target.suffix.lower() in {".html", ".htm"}:
+                        ctype = "text/html; charset=utf-8"
+                    data = target.read_bytes()
+                    self.send_response(HTTPStatus.OK)
+                    self.send_header("Content-Type", ctype)
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("Content-Length", str(len(data)))
+                    self.end_headers()
+                    self.wfile.write(data)
+                    return
+            except Exception:
+                pass
+            self.send_error(HTTPStatus.NOT_FOUND, "Arquivo HQ não encontrado.")
+            return
+
         if LOCAL_PLUGIN_API and LOCAL_PLUGIN_API.handle_get(self, path, parsed):
             return
 
