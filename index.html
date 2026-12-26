@@ -239,8 +239,9 @@
 
         <section class="panel pend-panel">
           <div class="panel-title">
-            <span>📌 Pendências &amp; Ideias (HQ)</span>
+            <span>📌 Pendências, Prazos &amp; Guias (HQ)</span>
             <div class="cal-controls" id="pendSectionTabs">
+              <button class="btn-ghost-sm" data-pend-sec="prazos">🚨 Prazos <span id="pendCountPrazos"></span></button>
               <button class="btn-ghost-sm active-range" data-pend-sec="imediatas">🔥 Imediatas <span id="pendCountImediatas"></span></button>
               <button class="btn-ghost-sm" data-pend-sec="aguardando">⏳ Aguardando <span id="pendCountAguardando"></span></button>
               <button class="btn-ghost-sm" data-pend-sec="ideias">💡 Ideias <span id="pendCountIdeias"></span></button>
@@ -249,6 +250,7 @@
               <button class="btn-ghost-sm" id="btnRefreshPend" title="Recarregar PENDENCIAS_E_IDEIAS.md">↻</button>
             </div>
           </div>
+          <div id="pendGuidesBar" class="pend-guides-bar" style="display:none;"></div>
           <div id="pendenciasList" class="pend-list">
             <div class="est-row-sub">Carregando pendências do HQ...</div>
           </div>
@@ -258,22 +260,10 @@
           </form>
         </section>
 
-        <div class="notes-layout">
+        <div class="notes-layout notes-layout-single">
           <section class="panel">
             <div class="panel-title">
-              <span>✅ Checklist Rápido</span>
-              <button class="btn-ghost-sm" id="btnClearDone">Limpar concluídas</button>
-            </div>
-            <form class="todo-form" id="todoForm">
-              <input type="text" id="todoInput" placeholder="Nova pendência rápida..." autocomplete="off" />
-              <button type="submit" class="btn-primary-sm">Add</button>
-            </form>
-            <ul class="todo-list" id="todoList"></ul>
-          </section>
-
-          <section class="panel">
-            <div class="panel-title">
-              <span>🗒️ Bloco de Notas</span>
+              <span>🗒️ Bloco de Notas Rápidas</span>
               <span class="save-badge" id="notesSaveBadge">Salvo localmente</span>
             </div>
             <textarea

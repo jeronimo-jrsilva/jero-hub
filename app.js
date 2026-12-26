@@ -874,6 +874,7 @@ function renderHeatmap(todayISO) {
    ========================================================================= */
 function renderTodos() {
   const list = document.getElementById("todoList");
+  if (!list) return;
   if (!todos.length) {
     list.innerHTML = `<li style="color:var(--muted);font-size:0.84rem;padding:8px 4px;">Nenhuma tarefa rápida pendente.</li>`;
     return;
@@ -1280,35 +1281,44 @@ function bindEvents() {
     }, 250);
   });
 
-  document.getElementById("todoForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const inp = document.getElementById("todoInput");
-    const txt = inp.value.trim();
-    if (!txt) return;
-    todos.unshift({ id: "t_" + Date.now(), text: txt, done: false });
-    saveTodos();
-    inp.value = "";
-    renderTodos();
-  });
-  document.getElementById("todoList").addEventListener("click", (e) => {
-    const tog = e.target.closest("[data-todo-toggle]");
-    if (tog) {
-      const item = todos.find((t) => t.id === tog.dataset.todoToggle);
-      if (item) { item.done = !item.done; saveTodos(); renderTodos(); }
-      return;
-    }
-    const del = e.target.closest("[data-todo-del]");
-    if (del) {
-      todos = todos.filter((t) => t.id !== del.dataset.todoDel);
+  const todoForm = document.getElementById("todoForm");
+  if (todoForm) {
+    todoForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("todoInput");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      todos.unshift({ id: "t_" + Date.now(), text: txt, done: false });
+      saveTodos();
+      inp.value = "";
+      renderTodos();
+    });
+  }
+  const todoListEl = document.getElementById("todoList");
+  if (todoListEl) {
+    todoListEl.addEventListener("click", (e) => {
+      const tog = e.target.closest("[data-todo-toggle]");
+      if (tog) {
+        const item = todos.find((t) => t.id === tog.dataset.todoToggle);
+        if (item) { item.done = !item.done; saveTodos(); renderTodos(); }
+        return;
+      }
+      const del = e.target.closest("[data-todo-del]");
+      if (del) {
+        todos = todos.filter((t) => t.id !== del.dataset.todoDel);
+        saveTodos();
+        renderTodos();
+      }
+    });
+  }
+  const clearDoneBtn = document.getElementById("btnClearDone");
+  if (clearDoneBtn) {
+    clearDoneBtn.addEventListener("click", () => {
+      todos = todos.filter((t) => !t.done);
       saveTodos();
       renderTodos();
-    }
-  });
-  document.getElementById("btnClearDone").addEventListener("click", () => {
-    todos = todos.filter((t) => !t.done);
-    saveTodos();
-    renderTodos();
-  });
+    });
+  }
 
   // Backup Modal
   const backupModal = document.getElementById("backupModal");
@@ -1659,9 +1669,25 @@ function renderPendencias() {
 
   const counts = pendenciasData.pendingCounts || {};
   const setTxt = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = n ? `(${n})` : ""; };
+  setTxt("pendCountPrazos", counts.prazos);
   setTxt("pendCountImediatas", counts.imediatas);
   setTxt("pendCountAguardando", counts.aguardando);
   setTxt("pendCountIdeias", counts.ideias);
+
+  // Barra compacta de Guias & HTMLs Ativos (SSOT do PENDENCIAS_E_IDEIAS.md)
+  const guidesBar = document.getElementById("pendGuidesBar");
+  const guides = pendenciasData.guides || [];
+  if (guidesBar) {
+    if (guides.length) {
+      guidesBar.style.display = "flex";
+      guidesBar.innerHTML =
+        `<span class="pend-guides-label">📄 Guias Ativos:</span>` +
+        guides.map((g) => `<a class="pend-guide-chip" href="${esc(g.url)}" target="_blank" rel="noopener" title="${esc(g.desc || g.title)}">↗ ${esc(g.title)}</a>`).join("");
+    } else {
+      guidesBar.style.display = "none";
+      guidesBar.innerHTML = "";
+    }
+  }
 
   const doneN = pendenciasData.totalDone || 0;
   const archAllBtn = document.getElementById("btnArchiveDonePend");
@@ -1673,7 +1699,7 @@ function renderPendencias() {
 
   const groups = pendenciasData.groups || {};
   const items = activePendSection === "todas"
-    ? [...(groups.imediatas || []), ...(groups.aguardando || []), ...(groups.ideias || [])]
+    ? [...(groups.prazos || []), ...(groups.imediatas || []), ...(groups.aguardando || []), ...(groups.ideias || [])]
     : (groups[activePendSection] || []);
   if (!items.length) {
     box.innerHTML = `<div class="est-row-sub">Nenhum item nesta seção. Use o campo abaixo para registrar algo!</div>`;
@@ -1682,14 +1708,21 @@ function renderPendencias() {
 
   box.innerHTML = items.map((it) => {
     const sec = it.section || activePendSection;
+    const htmlLinks = (it.links || []).map((lk) =>
+      `<a class="pend-html-badge" href="${esc(lk.url)}" target="_blank" rel="noopener">📄 ${esc(lk.label)}</a>`
+    ).join("");
     return `
     <div class="pend-item ${it.done ? "done" : ""}">
       <input type="checkbox" class="pend-check" data-pend-line="${it.line}" ${it.done ? "checked" : ""} />
       <div class="pend-body">
-        <div class="pend-title">${esc(it.title)}</div>
+        <div class="pend-title-row">
+          <span class="pend-title">${esc(it.title)}</span>
+          ${htmlLinks}
+        </div>
         ${it.detail ? `<div class="pend-detail">${esc(it.detail)}</div>` : ""}
       </div>
       <div class="pend-cat-btns" title="Classificar item">
+        <button type="button" class="pend-cat-btn ${sec === "prazos" ? "active" : ""}" data-pend-move="prazos" data-pend-move-line="${it.line}" data-pend-current="${esc(sec)}" title="Mover para Prazos Reais">🚨</button>
         <button type="button" class="pend-cat-btn ${sec === "imediatas" ? "active" : ""}" data-pend-move="imediatas" data-pend-move-line="${it.line}" data-pend-current="${esc(sec)}" title="Marcar como Imediata / Prioridade">🔥</button>
         <button type="button" class="pend-cat-btn ${sec === "aguardando" ? "active" : ""}" data-pend-move="aguardando" data-pend-move-line="${it.line}" data-pend-current="${esc(sec)}" title="Marcar como Aguardando">⏳</button>
         <button type="button" class="pend-cat-btn ${sec === "ideias" ? "active" : ""}" data-pend-move="ideias" data-pend-move-line="${it.line}" data-pend-current="${esc(sec)}" title="Mover para Ideias no Freezer">💡</button>

@@ -152,6 +152,7 @@ def read_json(path: Path, default: object) -> object:
 
 
 PENDENCIAS_SECTIONS = [
+    ("prazos", "🚨 Prazos Reais", "## 🚨"),
     ("imediatas", "🔥 Pendências Imediatas", "## 🔥"),
     ("aguardando", "⏳ Aguardando Terceiros", "## ⏳"),
     ("ideias", "💡 Ideias no Freezer", "## 💡"),
@@ -159,17 +160,67 @@ PENDENCIAS_SECTIONS = [
 
 
 def parse_pendencias_md() -> dict:
-    """Lê ~/G-Sync/00_HQ/PENDENCIAS_E_IDEIAS.md em seções estruturadas (SSOT com o AGY)."""
+    """Lê ~/G-Sync/00_HQ/PENDENCIAS_E_IDEIAS.md em seções estruturadas + Guias HTML ativos (SSOT com o AGY)."""
     grupos = {k: [] for k, _, _ in PENDENCIAS_SECTIONS}
+    guides = []
+    hq_root = HOME_DIR / "G-Sync" / "00_HQ"
     if not PENDENCIAS_FILE.exists():
-        return {"ok": False, "error": "Arquivo PENDENCIAS_E_IDEIAS.md não encontrado.", "groups": grupos}
+        return {"ok": False, "error": "Arquivo PENDENCIAS_E_IDEIAS.md não encontrado.", "groups": grupos, "guides": guides}
 
     lines = PENDENCIAS_FILE.read_text(encoding="utf-8").splitlines()
     current_key = None
+    in_guides = False
+    last_item = None
+
+    # Passo 1: coleta Guias HTML ativos primeiro para mapear rótulos amigáveis
+    for raw in lines:
+        stripped = raw.strip()
+        if stripped.startswith("## "):
+            in_guides = ("guias" in stripped.lower() or "html" in stripped.lower())
+            continue
+        if not in_guides:
+            continue
+        m_g = re.match(r"^- \[([^\]]+)\]\(([^)]+)\)\s*(?:[—\-:]\s*(.*))?$", stripped)
+        if m_g:
+            g_title = m_g.group(1).strip()
+            g_href = m_g.group(2).strip()
+            g_desc = re.sub(r"[`*]", "", (m_g.group(3) or "").strip())
+            rel_hq = ""
+            if g_href.startswith("file:///home/jeronimo/G-Sync/00_HQ/"):
+                rel_hq = g_href[len("file:///home/jeronimo/G-Sync/00_HQ/"):]
+            elif not g_href.startswith(("http://", "https://", "file://")):
+                rel_hq = g_href.lstrip("./")
+            if rel_hq and not (hq_root / rel_hq).exists():
+                continue
+            url = f"/hq/{rel_hq}" if rel_hq else g_href
+            guides.append({"title": g_title, "rel_hq": rel_hq, "url": url, "desc": g_desc})
+
+    def extract_html_links(text_chunk: str, existing: list) -> list:
+        seen = {x["url"] for x in existing}
+        out = list(existing)
+        for m_lnk in re.finditer(r"`?([a-zA-Z0-9_./-]+\.html)`?", text_chunk):
+            cand = m_lnk.group(1).lstrip("./")
+            rel = ""
+            if (hq_root / cand).exists():
+                rel = cand
+            else:
+                found = list(hq_root.rglob(Path(cand).name))
+                if found:
+                    rel = str(found[0].relative_to(hq_root))
+            if rel:
+                url = f"/hq/{rel}"
+                if url not in seen:
+                    seen.add(url)
+                    g_lbl = next((g["title"] for g in guides if g["rel_hq"] == rel), None)
+                    out.append({"label": g_lbl or Path(rel).stem.replace("_", " ").title(), "url": url})
+        return out
+
+    # Passo 2: coleta tarefas por seção + sub-bullets
     for idx, raw in enumerate(lines):
         stripped = raw.strip()
         if stripped.startswith("## "):
             current_key = None
+            last_item = None
             for key, _, prefix in PENDENCIAS_SECTIONS:
                 if stripped.startswith(prefix):
                     current_key = key
@@ -177,12 +228,16 @@ def parse_pendencias_md() -> dict:
             continue
         if not current_key:
             continue
+        # Sub-bullet recuado: anexa links HTML e resumo ao item pai
+        if re.match(r"^\s{2,}-\s+", raw) and last_item is not None:
+            sub_txt = re.sub(r"^\s*-\s+", "", raw).strip()
+            last_item["links"] = extract_html_links(sub_txt, last_item["links"])
+            continue
         m = re.match(r"^- \[([ xX])\]\s+(.+)$", stripped)
         if not m:
             continue
         done = m.group(1).lower() == "x"
         body = m.group(2).strip()
-        # Extrai título em negrito **Titulo:** descrição se houver
         m_bold = re.match(r"^\*\*(.+?)\*\*[:\s—-]*(.*)$", body)
         if m_bold:
             title = m_bold.group(1).rstrip(":").strip()
@@ -190,16 +245,18 @@ def parse_pendencias_md() -> dict:
         else:
             title = body
             detail = ""
-        # Limpa marcações simples de markdown para exibição limpa
         detail_clean = re.sub(r"\*\*(.+?)\*\*", r"\1", detail)
         detail_clean = re.sub(r"`(.+?)`", r"\1", detail_clean)
-        grupos[current_key].append({
+        item = {
             "line": idx,
             "section": current_key,
             "done": done,
             "title": title,
             "detail": detail_clean,
-        })
+            "links": extract_html_links(body, []),
+        }
+        grupos[current_key].append(item)
+        last_item = item
 
     totals = {k: sum(1 for it in v if not it["done"]) for k, v in grupos.items()}
     done_total = sum(sum(1 for it in v if it["done"]) for v in grupos.values())
@@ -207,6 +264,7 @@ def parse_pendencias_md() -> dict:
         "ok": True,
         "source": str(PENDENCIAS_FILE),
         "groups": grupos,
+        "guides": guides,
         "pendingCounts": totals,
         "totalOpen": sum(totals.values()),
         "totalDone": done_total,
